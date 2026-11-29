@@ -3,9 +3,9 @@
 **先读书，再刷，再练。** 一个帮你把公式、定义、知识点真正记住的 App，iPhone / iPad / Mac 一套代码。
 
 <p align="center">
-  <img src="docs/截图/首页.png" width="250" alt="首页：今天要刷几个、要练几道，接下来七天的复习量">
-  <img src="docs/截图/刷.png" width="250" alt="刷：判断题答完当场给出正确说法，自己按不认识 / 模糊 / 认识">
-  <img src="docs/截图/练.png" width="250" alt="练：做书上的原题，答完强制摊开解析，公式用 MathJax 排版">
+  <img src="docs/截图/首页.png" width="230" alt="首页：今天要刷几个、要练几道，接下来七天的复习量">
+  <img src="docs/截图/刷.png" width="230" alt="刷：判断题答完当场给出正确说法，自己按不认识 / 模糊 / 认识">
+  <img src="docs/截图/练.png" width="230" alt="练：做书上的原题，答完强制摊开解析，公式用 MathJax 排版">
 </p>
 <p align="center"><sub>首页 · 刷（背知识点）· 练（做书上的题）　截图里是仓库自带的示例题库</sub></p>
 
