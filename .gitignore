@@ -1,0 +1,24 @@
+# 构建产物。730 MB，而且每次 xcodebuild 都重生成 —— 一进仓库就再也拖不动了。
+build/
+build-*/
+DerivedData/
+
+# Xcode 的个人状态：窗口开在哪、断点打在哪、上次选了哪个 scheme。
+# 这些是「这台机器上的我」的东西，不是项目的东西。
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+Recall.xcodeproj/project.xcworkspace/xcuserdata/
+
+# 访达留下的
+.DS_Store
+
+# Claude Code 的本机设置（授权过哪些命令之类），跟项目无关
+.claude/settings.local.json
+
+# 临时文件
+*.swp
+*~
+
+# 从有版权的课本抽出来的题库，只在本机用
+题库/网络安全-课本习题.json

@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+  /* 背景必须透明：这一块是嵌在题目卡片里的，不是一个独立的网页。
+     横向留 auto 不留 hidden：行内公式是不能折行的，真碰上一条超过栏宽的
+     （`\lim_{x \to x_0} f(x) = f(x_0)` 在 272 宽的一栏里就到了 140），
+     切掉等于把话说了一半，还不告诉人。纵向永远 hidden —— 高度是按内容撑开的。 */
+  html, body { margin: 0; padding: 0; background: transparent;
+               overflow-x: auto; overflow-y: hidden; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+    word-break: break-word;
+  }
+  /* 公式太宽时横着滑，别把卡片撑破 */
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; margin: 0.5em 0; }
+  #c { padding: 0; }
+
+  /* 下面这些是「整段回复」那条路用的（聊天框）。
+     跟 SwiftUI 那边的版式对齐：紧凑、留白小、标题不比正文大太多。 */
+  #c > :first-child { margin-top: 0; }
+  #c > :last-child { margin-bottom: 0; }
+  p { margin: 0 0 7px; }
+  h3, h4, h5, h6 { margin: 10px 0 5px; font-weight: 700; }
+  h3 { font-size: 1.22em; } h4 { font-size: 1.1em; } h5, h6 { font-size: 1em; }
+  /* 列表项：**绝对不能用 flex**。
+     行内公式（mjx-container）一夹进来，前后的文字就各自变成一个匿名 flex 子项，
+     排不下时每一项被压到最小宽度 —— 中文于是一个字一行，整段竖着码成几列。
+     实测「连续的定义就是 $\lim…$，也就是…」那条被压成 26px 宽、120px 高。
+     用悬挂缩进：首行往左吐出一个符号的宽度，文字和公式还在同一个行盒里正常折行。 */
+  .li { margin: 0 0 4px; padding-left: 1.5em; text-indent: -1.5em; }
+  .li .dot { display: inline-block; width: 1.5em; text-indent: 0; opacity: 0.75; }
+  .disp { margin: 8px 0; }
+  blockquote { margin: 6px 0; padding-left: 9px; border-left: 2px solid rgba(124,92,255,0.55); }
+  pre { margin: 7px 0; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.07);
+        overflow-x: auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+  pre code { color: #3ecfff; }
+  :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: rgba(255,255,255,0.09); }
+  hr { border: 0; border-top: 1px solid rgba(255,255,255,0.14); margin: 9px 0; }
+  .scroll { overflow-x: auto; margin: 7px 0; }
+  table { border-collapse: collapse; font-size: 0.95em; }
+  th, td { padding: 3px 10px 3px 0; text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  tr:first-child th { border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 5px; }
+
+  /* 「问一下」里的图（figures.js 画）。描述在画之前是一段原文，先藏起来，免得闪一下 */
+  .fig { margin: 9px 0; color: inherit; overflow-x: auto; white-space: normal; font-size: 0; min-height: 40px; }
+  .fig > * { font-size: 13px; }
+  .fig .figsvg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .fig svg text { font-family: -apple-system, "PingFang SC", sans-serif; }
+  .figcap { text-align: center; font-size: 12px !important; opacity: 0.65; margin-top: 4px; }
+  .figerr { font-size: 12px !important; color: #ff8a8a; margin-bottom: 4px; }
+</style>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+    },
+    /* fontCache local：同一页里重复的字形只存一份，SVG 小很多 */
+    svg: { fontCache: 'local' },
+    startup: { typeset: false },
+    options: { enableMenu: false },
+  };
+</script>
+<script src="tex-svg.js"></script>
+<script src="figures.js"></script>
+</head>
+<body><div id="c"></div>
+<script>
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  // 换行要留着：题面里「① … ② …」是一行一条的。
+  function render(text, size, color) {
+    draw(esc(text).replace(/\n/g, '<br>'), size, color);
+  }
+
+  // 整段回复走这个：版式（标题、列表、表格）已经在 Swift 那边拼成 HTML 了，
+  // **不能再转义一遍**，否则标签会原样显示出来。
+  function renderHTML(html, size, color) {
+    draw(html, size, color);
+  }
+
+  function draw(html, size, color) {
+    document.body.style.fontSize = size + 'px';
+    document.body.style.color = color;
+    var box = document.getElementById('c');
+    box.innerHTML = html;
+    // 图先画（流程图要等工具加载，那一半由 ResizeObserver 报高度），再排公式
+    if (window.Figures && box.querySelector('.fig')) Figures.renderAll(box).then(report, report);
+    MathJax.startup.promise
+      .then(function () { return MathJax.typesetPromise([box]); })
+      .then(report)
+      .catch(report);   // 公式写错了也要报高度，否则这一块会永远是 1 像素高
+  }
+  // 用 setTimeout 而不是 requestAnimationFrame：**视图没在窗口里时 rAF 会被挂起**，
+  // 于是高度永远报不回来，那一块就一直是最小高度。卡片滚出屏幕时就会撞上。
+  var reported = -1;
+  function report() {
+    setTimeout(function () {
+      var h = Math.ceil(document.getElementById('c').getBoundingClientRect().height);
+      if (h === reported) return;      // 没变就别吵，宽度动一下会连着来好几次
+      reported = h;
+      window.webkit.messageHandlers.size.postMessage(h);
+    }, 0);
+  }
+
+  // **宽度一变就得重新量。**
+  //
+  // 高度是画完那一下量的，量完就再没人管过 —— 可宽度会变：「问一下」一弹出来，
+  // 题目那半边当场窄 320，整段重排、行数变多，而外面那个框还是按老高度开的，
+  // 于是**从底下切掉一截**。实测那道「设曲线 y=f(x) 在原点与 y=sin x 相切」的题，
+  // 窄到 280 时要 166 的高度，报上去的还是 104，底下 62 像素连公式带答案没了。
+  // 窗口缩放、字号变化也是同一回事。
+  new ResizeObserver(report).observe(document.getElementById('c'));
+</script>
+</body></html>
